@@ -1,0 +1,15 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.0
+websockets==12.0
+python-dotenv==1.0.1
+pydantic==2.13.4
+pydantic-settings==2.5.0
+groq>=1.2.0
+cohere==5.11.1
+numpy==2.4.6
+pydub==0.25.1
+python-multipart==0.0.12
+jinja2==3.1.4
+aiofiles==24.1.0
+imageio-ffmpeg==0.6.0
+audioop-lts==0.2.2; python_version >= '3.13'

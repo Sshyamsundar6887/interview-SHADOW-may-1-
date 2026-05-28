@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Interview Shadow — Real-Time Interview Analysis</title>
+  <meta name="description" content="Self-contained interviewer tool for real-time interview transcription, speaker diarization, and semantic analysis powered by AI.">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  SETUP VIEW                                         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <main id="setup-view" class="setup-view">
+    <!-- Hero -->
+    <div style="text-align:center;margin-bottom:2.5rem" class="animate-fade-in">
+      <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:16px">
+        <div style="width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);box-shadow:0 0 30px rgba(99,102,241,0.3);font-size:22px">⚡</div>
+        <h1 class="hero-title"><span style="color:#fff">Interview</span> <span class="gradient-text">Shadow</span></h1>
+      </div>
+      <p style="color:var(--text-secondary);font-size:16px;max-width:480px;margin:0 auto">AI-powered real-time interview analysis for modern recruiting teams</p>
+    </div>
+
+    <!-- Features -->
+    <div class="feature-grid">
+      <div class="glass-card feature-card animate-slide-up" style="animation-delay:0ms">
+        <div style="font-size:28px">⚡</div>
+        <h3 style="color:#6366f1">Real-Time Transcription</h3>
+        <p>Powered by OpenAI Whisper for instant, accurate speech-to-text</p>
+      </div>
+      <div class="glass-card feature-card animate-slide-up" style="animation-delay:100ms">
+        <div style="font-size:28px">🛡️</div>
+        <h3 style="color:#3b82f6">Speaker Diarization</h3>
+        <p>Automatically distinguishes between interviewer and candidate</p>
+      </div>
+      <div class="glass-card feature-card animate-slide-up" style="animation-delay:200ms">
+        <div style="font-size:28px">📊</div>
+        <h3 style="color:#10b981">Live Metrics</h3>
+        <p>Talk-to-listen ratio and technical coverage tracking</p>
+      </div>
+      <div class="glass-card feature-card animate-slide-up" style="animation-delay:300ms">
+        <div style="font-size:28px">🧠</div>
+        <h3 style="color:#f59e0b">Semantic Analysis</h3>
+        <p>AI-powered answer comparison with cosine similarity scoring</p>
+      </div>
+    </div>
+
+    <!-- Setup Form -->
+    <div class="setup-form">
+      <div class="glass-card animate-slide-up" style="animation-delay:400ms;padding:28px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:20px">⚙️</span>
+            <h2 style="font-size:18px;font-weight:600;color:#fff">New Session</h2>
+          </div>
+          
+          <!-- Mode Tabs -->
+          <div class="setup-tabs">
+            <button class="setup-tab active" id="tab-live">Live</button>
+            <button class="setup-tab" id="tab-upload">Upload</button>
+          </div>
+        </div>
+
+        <!-- Session Name (Live Mode Only) -->
+        <div class="form-group" id="group-session-name">
+          <label class="form-label">Session Name</label>
+          <input type="text" id="session-name" class="input" placeholder="e.g. Senior Frontend Developer — Round 2">
+        </div>
+
+        <!-- Topics (Live Mode Only) -->
+        <div class="form-group" id="group-topics">
+          <label class="form-label">Technical Topics to Track</label>
+          <div class="topic-row">
+            <input type="text" id="topic-input" class="input" placeholder="Add a topic..." style="flex:1">
+            <button id="topic-add-btn" class="topic-add-btn">+</button>
+          </div>
+          <div class="topic-chips" id="topic-chips"></div>
+        </div>
+
+        <!-- Media Upload (Upload Mode Only) -->
+        <div class="form-group hidden" id="group-media-upload">
+          <label class="form-label">Upload Video/Audio File</label>
+          <div id="media-zone">
+            <div class="drop-zone" id="media-drop-zone">
+              <div style="font-size:24px;margin-bottom:8px">🎥</div>
+              <p>Drop audio/video file or <span class="browse-link">browse</span></p>
+              <input type="file" id="media-input" accept="audio/*,video/*" style="display:none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Answer Key (Both Modes) -->
+        <div class="form-group">
+          <label class="form-label">Answer Key (Optional)</label>
+          <div id="answer-key-zone">
+            <div class="drop-zone" id="drop-zone">
+              <div style="font-size:24px;margin-bottom:8px">📤</div>
+              <p>Drop JSON answer key or <span class="browse-link">browse</span></p>
+              <input type="file" id="file-input" accept=".json" style="display:none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Start -->
+        <button id="start-btn" class="btn btn-primary" style="width:100%;justify-content:center;padding:14px">
+          Start Interview Session <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <footer style="text-align:center;padding:24px 0;font-size:12px;color:var(--text-muted)">
+      AI Interview Shadow &bull; Built with FastAPI &amp; OpenAI
+    </footer>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!--  DASHBOARD VIEW                                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div id="dashboard-view" class="dashboard-view hidden">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="back-btn" id="back-btn" title="Back to setup">←</button>
+        <span style="font-size:18px;color:var(--accent)">⚡</span>
+        <h1 id="dash-session-name">Interview Session</h1>
+      </div>
+      <div id="dash-session-id" class="session-id mono"></div>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="dashboard-grid">
+      <!-- Left: Transcript -->
+      <div class="panel-left">
+        <div class="glass-card transcript-card">
+          <div class="card-header">
+            <span style="font-size:16px">💬</span>
+            <h2>Live Transcript</h2>
+            <span class="badge" id="segment-count">0 segments</span>
+          </div>
+          <div class="transcript-body" id="transcript-body">
+            <div class="transcript-empty">
+              <div class="icon">💬</div>
+              <p>Transcript will appear here once recording starts</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Panels -->
+      <div class="panel-right">
+        <!-- Audio Controls -->
+        <div class="glass-card audio-controls">
+          <div class="controls-header">
+            <div class="controls-header-left">
+              <span style="font-size:14px">📡</span>
+              <h2>Audio Controls</h2>
+            </div>
+            <div class="status-indicator">
+              <span class="status-dot disconnected" id="status-dot"></span>
+              <span class="status-label" id="status-label">disconnected</span>
+            </div>
+          </div>
+          <div class="visualizer-container hidden" id="visualizer-container">
+            <canvas id="waveform-canvas" height="60"></canvas>
+          </div>
+          <div class="controls-row">
+            <button class="btn btn-primary" id="record-btn" disabled>
+              <span>🎙</span> Record
+            </button>
+            <div class="speaker-btns">
+              <span>First Speaker:</span>
+              <button class="speaker-btn int-btn" id="int-btn">👤 Interviewer</button>
+              <button class="speaker-btn cnd-btn" id="cnd-btn">👤 Candidate</button>
+            </div>
+            <button class="btn btn-ghost" id="summary-btn">Summarize</button>
+          </div>
+        </div>
+
+        <!-- Talk-to-Listen Ratio -->
+        <div class="glass-card talk-card">
+          <div class="talk-card-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:14px">📈</span>
+              <h2>Talk-to-Listen Ratio</h2>
+            </div>
+            <span style="font-size:12px;color:var(--text-muted)" class="mono">Updates every 5s</span>
+          </div>
+          <div class="talk-bar" id="talk-bar">
+            <div class="waiting">Waiting for speech data...</div>
+          </div>
+          <div class="talk-legend" id="talk-legend">
+            <div class="legend-items">
+              <div class="legend-item"><div class="legend-dot int-dot"></div>Interviewer</div>
+              <div class="legend-item"><div class="legend-dot cnd-dot"></div>Candidate</div>
+            </div>
+          </div>
+          <span class="elapsed mono" id="elapsed"></span>
+        </div>
+
+        <!-- Tech Coverage -->
+        <div class="glass-card coverage-card">
+          <div class="coverage-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:14px">✅</span>
+              <h2>Technical Coverage</h2>
+            </div>
+            <span class="count" id="cov-count">0/0</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="cov-progress" style="width:0%"></div>
+          </div>
+          <div class="topic-chips" id="cov-chips"></div>
+        </div>
+
+        <!-- Semantic Match -->
+        <div class="glass-card match-card">
+          <div class="match-header">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:14px">🎯</span>
+              <h2>Semantic Match</h2>
+            </div>
+            <button class="btn btn-ghost" id="compare-btn" disabled>Analyze</button>
+          </div>
+          <div id="match-body">
+            <div class="match-placeholder">Upload an answer key to enable semantic comparison</div>
+          </div>
+        </div>
+
+        <!-- Summary Panel -->
+        <div class="glass-card summary-card hidden" id="summary-panel">
+          <h2>📋 AI Summary</h2>
+          <div class="summary-text" id="summary-text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/js/app.js?v=2.0.1"></script>
+</body>
+</html>
